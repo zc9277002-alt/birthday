@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>生日快乐 - 百般祝福</title>
     <style>
         :root {
@@ -12,46 +12,56 @@
 
         body {
             margin: 0;
+            padding: 0;
             overflow: hidden;
-            background: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%); /* 干净清爽的背景 */
-            font-family: 'Microsoft YaHei', sans-serif;
-            height: 100vh;
-            width: 100vw;
+            background: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+            /* 适配移动端常用字体栈 */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            height: 100%;
+            width: 100%;
+            position: fixed; /* 防止移动端浏览器地址栏导致滚动 */
             -webkit-tap-highlight-color: transparent; 
         }
 
         #container {
-            position: relative;
+            position: absolute;
+            top: 0; left: 0;
             width: 100%;
             height: 100%;
-            touch-action: manipulation; 
+            touch-action: none; /* 禁止默认触摸行为 */
         }
 
         /* 启动屏幕 */
         #startScreen {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.98);
             z-index: 9999;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            transition: opacity 0.8s;
+            transition: opacity 0.6s;
         }
         
         #startBtn {
-            padding: 18px 45px;
-            font-size: 22px;
+            padding: 15px 40px;
+            font-size: 20px;
             font-weight: bold;
             background: linear-gradient(45deg, #ff9a9e, #fad0c4);
             color: white;
             border: none;
             border-radius: 50px;
             cursor: pointer;
-            box-shadow: 0 10px 25px rgba(255, 154, 158, 0.5);
+            box-shadow: 0 8px 20px rgba(255, 154, 158, 0.4);
             animation: pulse 2s infinite;
             letter-spacing: 2px;
+            /* 增大点击热区 */
+            min-width: 160px;
+        }
+        
+        #startBtn:active {
+            transform: scale(0.95);
         }
 
         @keyframes pulse {
@@ -60,53 +70,55 @@
             100% { transform: scale(1); box-shadow: 0 10px 25px rgba(255, 154, 158, 0.5); }
         }
 
-        /* 气泡框样式 */
+        /* 气泡框样式 - 移动端微调 */
         .bubble {
             position: absolute;
-            padding: 6px 10px; 
-            border-radius: 12px;
-            color: #444; /* 文字颜色深一点，对比度更好 */
-            font-size: 13px;
+            padding: 4px 8px; 
+            border-radius: 8px;
+            color: #444; 
+            font-size: 12px; /* 默认字体稍小一点适应手机 */
             white-space: nowrap;
-            will-change: transform;
+            will-change: transform, opacity; /* 硬件加速 */
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%) scale(0);
             opacity: 0;
-            transition: transform 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.5s;
+            transition: transform 1s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.5s;
             cursor: pointer;
             z-index: 10;
             user-select: none;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
             font-weight: 500;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* 汇聚状态 - 更加紧凑 */
+        /* 汇聚状态 */
         .bubble.forming {
-            transition: transform 1.5s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.5s;
+            transition: transform 1.2s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.5s;
             box-shadow: none;
-            padding: 2px 4px; /* 极度缩小边距，让字看起来更密 */
-            border-radius: 4px;
-            font-size: 12px; /* 字体微调 */
+            padding: 1px 2px; /* 极窄边距 */
+            border-radius: 2px;
+            font-size: 10px; /* 汇聚时字体更小 */
             font-weight: bold;
             z-index: 100;
-            opacity: 0.95;
+            opacity: 0.9;
         }
 
         #hiddenCanvas { display: none; }
 
         #tip {
             position: absolute;
-            bottom: 40px;
+            bottom: 8%; /* 稍微抬高，避开手机底部横条 */
             width: 100%;
             text-align: center;
             color: #999;
-            font-size: 15px;
+            font-size: 14px;
             pointer-events: none;
             z-index: 200;
             transition: opacity 0.5s;
             letter-spacing: 1px;
             opacity: 0;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.8);
         }
 
         /* 弹窗样式 */
@@ -114,18 +126,19 @@
             position: fixed;
             top: 50%;
             left: 50%;
-            transform: translate(-50%, -50%) scale(0);
+            transform: translate(-50%, -50%) scale(0.8);
             background: rgba(255, 255, 255, 0.98);
-            padding: 30px 40px;
-            border-radius: 20px;
-            box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+            padding: 25px 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
             z-index: 1000;
             text-align: center;
-            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
             pointer-events: none;
             opacity: 0;
-            max-width: 85%;
-            border: 1px solid #eee;
+            width: 70%;
+            max-width: 300px;
+            border: 1px solid rgba(0,0,0,0.05);
         }
         #customAlert.show {
             transform: translate(-50%, -50%) scale(1);
@@ -133,29 +146,31 @@
             opacity: 1;
         }
         #alertText { 
-            font-size: 24px; 
-            margin-bottom: 25px; 
+            font-size: 22px; 
+            margin-bottom: 20px; 
             background: linear-gradient(45deg, #ff9a9e, #a18cd1);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             font-weight: 800; 
+            line-height: 1.4;
         }
         #alertClose { 
-            padding: 10px 35px; 
+            padding: 10px 30px; 
             background: #444;
             color: white; border: none; border-radius: 30px; 
             cursor: pointer; font-size: 14px;
             transition: background 0.3s;
+            outline: none;
         }
-        #alertClose:hover { background: #000; }
+        #alertClose:active { background: #000; }
 
     </style>
 </head>
 <body>
 
 <div id="startScreen">
-    <div style="font-size: 40px; margin-bottom: 20px;">✨</div>
-    <div style="font-size: 18px; color:#666; margin-bottom: 40px;">准备好接收祝福了吗？</div>
+    <div style="font-size: 48px; margin-bottom: 20px;">✨</div>
+    <div style="font-size: 16px; color:#666; margin-bottom: 40px; letter-spacing: 1px;">准备好接收祝福了吗？</div>
     <button id="startBtn">开启祝福盛宴</button>
 </div>
 
@@ -169,9 +184,8 @@
 </div>
 
 <script>
-
     // ============================================
-    // 👉 100个四字祝福语库
+    // 👉 祝福语库
     // ============================================
     const myWishes = [
         "青春永驻", "天生丽质", "貌美如花", "亭亭玉立", "明艳动人",
@@ -191,19 +205,19 @@
         "巧笑倩兮", "仪态万方", "气若幽兰", "满腹经纶", "才华横溢",
         "温婉娴静", "玲珑剔透", "落落大方", "灵气逼人", "恬静优雅",
         "永远十八", "暴富暴瘦", "可可爱爱", "闪闪发光", "一生被爱",
-        "温暖纯良", "星河璀璨", "自由自在", "元气满满", "吃不胖", // 修改了原词里的错别字
+        "温暖纯良", "星河璀璨", "自由自在", "元气满满", "吃不胖",
         "钱途无量", "桃花朵朵", "少女之心", "随心所欲", "逆风翻盘",
         "惊喜不断", "也是C位", "必须开心", "快乐至上", "独一无二","cyyyyds"
     ];
 
-    // 配置：马卡龙色系背景色
     const bubbleColors = [
         "#FFD1DC", "#FFB7B2", "#FF9AA2", "#E2F0CB", "#B5EAD7", 
         "#C7CEEA", "#E0BBE4", "#957DAD", "#D291BC", "#FEC8D8"
     ];
 
     const targetText = "生日快乐";
-    const spawnSpeed = 40; // 稍微调快一点点，因为有100个词要发，太慢会等很久
+    // 移动端生成速度加快，减少等待感
+    const spawnSpeed = 25; 
 
     // ============================================
     // 逻辑部分
@@ -224,7 +238,9 @@
     let targetPoints = []; 
     let shuffledWishes = [];
 
-    // 洗牌算法
+    // 检测移动设备
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
     function shuffleWishes() {
         let arr = [...myWishes];
         for (let i = arr.length - 1; i > 0; i--) {
@@ -238,7 +254,7 @@
         WAITING: -1,
         SPAWNING: 0, 
         SCATTERED: 1, 
-        FORMED: 2,   
+        FORMED: 2,    
         EXPLODING: 3 
     };
     let currentState = STATE.WAITING;
@@ -249,43 +265,74 @@
         height = window.innerHeight;
         canvas.width = width;
         canvas.height = height;
+        // 如果在非动画进行中重置大小，可以重新计算点
+        if(currentState === STATE.WAITING || currentState === STATE.FORMED) {
+           // 可以在这里处理旋转后的重绘逻辑，暂时简化
+        }
     }
     window.addEventListener('resize', resize);
     resize();
 
-    // 计算坐标点 (增加密度)
+    // 核心优化：计算坐标点
     function calculateTargetPoints() {
         ctx.clearRect(0, 0, width, height);
-        // 字体尽量大
-        const fontSize = Math.min(width * 0.9, 320); 
-        ctx.font = `900 ${fontSize}px "Microsoft YaHei"`; // 900是特粗
+        
+        // 智能调整字体大小，确保手机竖屏也能放下
+        // 竖屏取宽度的80%，横屏取高度的60%作为基准
+        let fontSize = width < height ? width * 0.85 : height * 0.6;
+        // 限制最大字号
+        fontSize = Math.min(fontSize, 350);
+        
+        ctx.font = `900 ${fontSize}px "Microsoft YaHei", sans-serif`; 
         ctx.fillStyle = '#000';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
+        
+        // 垂直居中，稍微偏上一点点视觉更平衡
         ctx.fillText(targetText, width / 2, height / 2);
 
         const imageData = ctx.getImageData(0, 0, width, height).data;
         targetPoints = [];
         
-        // 降低采样间隔，增加点的数量，使字体更厚实
-        // 根据屏幕大小，确保点数在 300-500 之间
-        const step = Math.max(Math.floor(width / 50), 4); 
+        // 动态采样步长：屏幕像素越多，步长越大，防止粒子过多卡死手机
+        // 目标是将总粒子数控制在 250-400 之间
+        const pixelRatio = window.devicePixelRatio || 1;
+        const totalPixels = width * height;
+        
+        // 简单的启发式算法来决定采样密度
+        let step = 6;
+        if (width < 500) step = 5; // 小屏手机
+        else if (width < 1000) step = 7;
+        else step = 10; // 大屏
 
+        // 如果是高分屏，由于canvas尺寸已经是物理像素，需要加大step
+        // 这里我们用CSS像素尺寸计算，所以逻辑相对简单
+        // 为了保证粒子分布均匀，进行网格扫描
+        
         for (let y = 0; y < height; y += step) {
             for (let x = 0; x < width; x += step) {
+                // 检查透明度
                 if (imageData[(y * width + x) * 4 + 3] > 128) {
+                    // 加入随机抖动，让文字看起来自然
                     targetPoints.push({ 
-                        x: x + (Math.random() - 0.5) * 10,
-                        y: y + (Math.random() - 0.5) * 10 
+                        x: x,
+                        y: y 
                     });
                 }
             }
         }
+
+        // 如果点太多（超过400），随机丢弃一些，保证性能
+        if (targetPoints.length > 400) {
+            targetPoints = targetPoints.sort(() => Math.random() - 0.5).slice(0, 400);
+        }
+        
+        // 再次打乱顺序，为了生成动画好看
         targetPoints.sort(() => Math.random() - 0.5);
     }
 
     function getRandomPosition() {
-        const padding = 30;
+        const padding = 20;
         return {
             x: padding + Math.random() * (width - padding * 2),
             y: padding + Math.random() * (height - padding * 2)
@@ -296,25 +343,23 @@
         return bubbleColors[Math.floor(Math.random() * bubbleColors.length)];
     }
 
-    // 按钮点击
     startBtn.addEventListener('click', () => {
         startScreen.style.opacity = 0;
-        setTimeout(() => { startScreen.style.display = 'none'; }, 800);
+        setTimeout(() => { startScreen.style.display = 'none'; }, 600);
         shuffleWishes();
         tip.style.opacity = 1;
         currentState = STATE.SPAWNING;
         spawnBubbles();
     });
 
-    // 生成气泡
     function spawnBubbles() {
         calculateTargetPoints();
         
-        // 我们希望尽量展示所有100个词，同时填满“生日快乐”这四个字
-        // 如果字很大，需要400个点，那我们就生成400个，循环使用这100个词
+        // 至少保证有100个祝福语，或者填满文字所需的点数
         let totalNeeded = Math.max(targetPoints.length, 100); 
-        // 性能上限
-        totalNeeded = Math.min(totalNeeded, 450); 
+        
+        // 性能兜底
+        if(isMobile && totalNeeded > 350) totalNeeded = 350;
 
         let spawnedCount = 0;
 
@@ -324,7 +369,6 @@
                 return;
             }
 
-            // 每次生成1个
             createOneBubble(spawnedCount);
             spawnedCount++;
 
@@ -338,32 +382,33 @@
         const bubbleEl = document.createElement('div');
         bubbleEl.classList.add('bubble');
         
-        // 循环取词
         const wishText = shuffledWishes[index % shuffledWishes.length];
         bubbleEl.innerText = wishText;
-        
-        // 设置随机背景色
         bubbleEl.style.backgroundColor = getRandomColor();
 
-        // 绑定点击
+        // 移动端触摸优化
         bubbleEl.addEventListener('click', (e) => {
             e.stopPropagation(); 
             showAlert(wishText);
-        });
+        }, {passive: false});
 
         container.appendChild(bubbleEl);
         
         const targetPos = getRandomPosition();
-        const rotate = (Math.random() - 0.5) * 20;
+        // 移动端旋转角度稍微小一点
+        const rotate = (Math.random() - 0.5) * 15;
 
         bubbleEl.style.transform = `translate(-50%, -50%) scale(0)`;
-        bubbleEl.offsetWidth; // reflow
+        // 强制重绘
+        bubbleEl.offsetWidth; 
 
         const moveX = targetPos.x - width/2;
         const moveY = targetPos.y - height/2;
         
-        // 散落时稍微大一点，看得清字
-        bubbleEl.style.transform = `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px)) scale(1.1) rotate(${rotate}deg)`;
+        // 散落状态：移动端稍微大一点以便点击
+        const scale = isMobile ? 1.0 : 1.1;
+        
+        bubbleEl.style.transform = `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px)) scale(${scale}) rotate(${rotate}deg)`;
         bubbleEl.style.opacity = 1;
 
         bubbles.push({ el: bubbleEl, currentRotate: rotate });
@@ -373,10 +418,10 @@
         clearInterval(spawnTimer);
         currentState = STATE.SCATTERED;
         tip.innerText = "祝福已集齐，准备合成惊喜...";
-        setTimeout(formText, 1500);
+        // 缩短等待时间
+        setTimeout(formText, 1000);
     }
 
-    // 合成
     function formText() {
         if (currentState === STATE.FORMED) return;
         currentState = STATE.FORMED;
@@ -394,22 +439,28 @@
                 const moveX = target.x - width / 2;
                 const moveY = target.y - height / 2;
                 
-                // 汇聚时根据屏幕宽度缩放
-                const scale = width < 600 ? 0.6 : 0.55;
+                // 核心逻辑：根据屏幕宽度动态决定气泡缩放比例
+                // 屏幕越小，气泡要缩得越小才能拼出字
+                let scaleBase = width < 400 ? 0.35 : (width < 600 ? 0.45 : 0.55);
+                
+                // 稍微增加一点随机缩放，让文字边缘不那么生硬
+                const randomScale = scaleBase + (Math.random() - 0.5) * 0.05;
 
-                el.style.transform = `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px)) scale(${scale}) rotate(0deg)`;
-                el.style.opacity = 0.9;
+                el.style.transform = `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px)) scale(${randomScale}) rotate(0deg)`;
+                el.style.opacity = 0.95;
             } else {
-                // 多余的飞走
-                const randomX = (Math.random() - 0.5) * width * 2;
-                const randomY = (Math.random() - 0.5) * height * 2;
-                el.style.transform = `translate(calc(-50% + ${randomX}px), calc(-50% + ${randomY}px)) scale(0)`;
+                // 多余的气泡飞到屏幕外
+                const randomAngle = Math.random() * Math.PI * 2;
+                const dist = Math.max(width, height);
+                const ex = Math.cos(randomAngle) * dist;
+                const ey = Math.sin(randomAngle) * dist;
+                
+                el.style.transform = `translate(calc(-50% + ${ex}px), calc(-50% + ${ey}px)) scale(0)`;
                 el.style.opacity = 0;
             }
         });
     }
 
-    // 炸开
     function explode() {
         if (currentState !== STATE.FORMED) return;
         currentState = STATE.EXPLODING;
@@ -421,12 +472,15 @@
             const el = bubbleObj.el;
             el.classList.remove('forming');
             
+            // 重新随机位置
             const targetPos = getRandomPosition();
             const moveX = targetPos.x - width / 2;
             const moveY = targetPos.y - height / 2;
-            const rotate = (Math.random() - 0.5) * 40;
+            const rotate = (Math.random() - 0.5) * 30;
 
-            el.style.transform = `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px)) scale(1.1) rotate(${rotate}deg)`;
+            const scale = isMobile ? 1.0 : 1.1;
+
+            el.style.transform = `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px)) scale(${scale}) rotate(${rotate}deg)`;
             el.style.opacity = 1;
         });
 
@@ -440,12 +494,21 @@
             explode();
         } 
     });
+    
+    // 增加触摸支持
+    container.addEventListener('touchstart', (e) => {
+        if (currentState === STATE.FORMED) {
+            explode();
+        } 
+    }, {passive: true});
 
     function showAlert(text) {
         alertText.innerText = text;
         customAlert.classList.add('show');
     }
-    alertClose.addEventListener('click', () => {
+    
+    alertClose.addEventListener('click', (e) => {
+        e.stopPropagation();
         customAlert.classList.remove('show');
     });
 
